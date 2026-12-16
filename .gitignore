@@ -1,0 +1,19 @@
+# Python-filer, der bliver lavet automatisk
+__pycache__/
+*.py[oc]
+build/
+dist/
+*.egg-info
+
+# Virtuelt miljø
+.venv
+
+# Værktøjers cache
+.ruff_cache/
+.pytest_cache/
+
+# IntelliJ-indstillinger
+.idea/
+
+# Hemmeligheder
+.env

@@ -1,0 +1,10 @@
+[project]
+name = "digitalt-selvforsvar"
+version = "0.1.0"
+description = "Se hvad dine billeder afslører om dig, og fjern det, før du deler dem."
+readme = "README.md"
+authors = [
+    { name = "ajoeili", email = "ajsy0001@stud.ek.dk" }
+]
+requires-python = ">=3.12"
+dependencies = []
