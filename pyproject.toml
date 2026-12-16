@@ -11,3 +11,15 @@ dependencies = [
     "pillow>=13.0.0",
     "streamlit>=1.68.0",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

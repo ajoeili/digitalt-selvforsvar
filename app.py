@@ -17,8 +17,7 @@ st.write("Upload et billede, så viser vi, hvilke skjulte oplysninger der gemmer
 
 uploaded_file = st.file_uploader("Vælg et billede", type=["jpg", "jpeg", "png", "webp"])
 st.caption(
-    "🔒 Billedet gemmes ikke. Det slettes, når du fjerner det med krydset "
-    "eller lukker fanen."
+    "🔒 Billedet gemmes ikke. Det slettes, når du fjerner det med krydset eller lukker fanen."
 )
 
 if uploaded_file is None:
