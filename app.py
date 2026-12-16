@@ -2,11 +2,13 @@ import io
 from datetime import datetime
 
 import streamlit as st
-from PIL import ExifTags, Image, ImageOps
+from PIL import ExifTags, Image, ImageOps, UnidentifiedImageError
+
 
 def to_decimal(dms):
     degrees, minutes, seconds = dms
     return float(degrees) + float(minutes) / 60 + float(seconds) / 3600
+
 
 st.set_page_config(page_title="Digitalt selvforsvar", page_icon="🛡️")
 
@@ -23,12 +25,17 @@ if uploaded_file is None:
     st.info("Upload et billede for at komme i gang.")
     st.stop()
 
+try:
+    image = Image.open(uploaded_file)
+    image.load()
+except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
+    st.error("Filen kunne ikke åbnes som et billede. Er den måske ødelagt?")
+    st.stop()
+
 st.image(uploaded_file, caption=uploaded_file.name)
 
-image = Image.open(uploaded_file)
 exif = image.getexif()
 gps = exif.get_ifd(ExifTags.IFD.GPSInfo)
-
 exif_details = exif.get_ifd(ExifTags.IFD.Exif)
 
 phone = exif.get(ExifTags.Base.Model)
@@ -36,20 +43,26 @@ taken_at = exif_details.get(ExifTags.Base.DateTimeOriginal)
 
 st.subheader("Det står der i filen")
 st.write("Telefon:", phone if phone else "ukendt")
-if taken_at:
+
+try:
     moment = datetime.strptime(taken_at, "%Y:%m:%d %H:%M:%S")
     st.write("Taget:", moment.strftime("%d-%m-%Y kl. %H:%M"))
-else:
+except (TypeError, ValueError):
     st.write("Taget: ukendt")
 
-if gps:
+try:
     latitude = to_decimal(gps[ExifTags.GPS.GPSLatitude])
     longitude = to_decimal(gps[ExifTags.GPS.GPSLongitude])
+
+    if gps.get(ExifTags.GPS.GPSLatitudeRef) == "S":
+        latitude = -latitude
+    if gps.get(ExifTags.GPS.GPSLongitudeRef) == "W":
+        longitude = -longitude
+
     st.write("Billedet er taget her:")
     st.map({"lat": [latitude], "lon": [longitude]})
-else:
+except (KeyError, TypeError, ValueError, ZeroDivisionError):
     st.write("Billedet indeholder ingen GPS-oplysninger.")
-
 
 st.subheader("Hent en kopi uden skjulte oplysninger")
 
