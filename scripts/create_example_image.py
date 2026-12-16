@@ -1,24 +1,24 @@
 """
 Creates an example image with fake but realistic metadata
 
-Run is with: uv run python scripts/make_example_image.py
+Run is with: uv run python scripts/create_example_image.py
 """
 
 from pathlib import Path
 
 from PIL import ExifTags, Image, ImageDraw
 
-OUTPUT = Path(__file__).resolve().parent.parent / "examples" / "sofa_til_salg.jpg"
+OUTPUT = Path(__file__).resolve().parent.parent / "examples" / "sofa_for_sale.jpg"
 
 
 def draw_sofa() -> Image.Image:
-    image = Image.new("RGB", (800, 600), "#e9e4da")  # Væg
+    image = Image.new("RGB", (800, 600), "#e9e4da")  # Wall
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 450, 800, 600), fill="#b08d6a")  # Gulv
-    draw.rounded_rectangle((150, 200, 650, 330), radius=30, fill="#3d6b8c")  # Ryglæn
-    draw.rounded_rectangle((150, 310, 650, 420), radius=20, fill="#4a7fa5")  # Sæde
-    draw.rounded_rectangle((110, 260, 200, 430), radius=25, fill="#3d6b8c")  # Venstre armlæn
-    draw.rounded_rectangle((600, 260, 690, 430), radius=25, fill="#3d6b8c")  # Højre armlæn
+    draw.rectangle((0, 450, 800, 600), fill="#b08d6a")  # Floor
+    draw.rounded_rectangle((150, 200, 650, 330), radius=30, fill="#3d6b8c")  # Backrest
+    draw.rounded_rectangle((150, 310, 650, 420), radius=20, fill="#4a7fa5")  # Seat
+    draw.rounded_rectangle((110, 260, 200, 430), radius=25, fill="#3d6b8c")  # Left armrest
+    draw.rounded_rectangle((600, 260, 690, 430), radius=25, fill="#3d6b8c")  # Right armrest
     for x in (180, 600):  # Ben
         draw.rectangle((x, 430, x + 20, 470), fill="#5a4632")
     draw.text((300, 80), "TIL SALG - 500 KR.", fill="#333333", font_size=28)
