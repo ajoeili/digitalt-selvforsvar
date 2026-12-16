@@ -1,5 +1,6 @@
 import streamlit as st
 from PIL import ExifTags, Image
+from datetime import datetime
 
 def to_decimal(dms):
     degrees, minutes, seconds = dms
@@ -22,8 +23,19 @@ image = Image.open(uploaded_file)
 exif = image.getexif()
 gps = exif.get_ifd(ExifTags.IFD.GPSInfo)
 
+exif_details = exif.get_ifd(ExifTags.IFD.Exif)
+
+phone = exif.get(ExifTags.Base.Model)
+taken_at = exif_details.get(ExifTags.Base.DateTimeOriginal)
+
 st.subheader("Det står der i filen")
-st.write("Telefon:", exif.get(ExifTags.Base.Model))
+st.write("Telefon:", phone if phone else "ukendt")
+if taken_at:
+    moment = datetime.strptime(taken_at, "%Y:%m:%d %H:%M:%S")
+    st.write("Taget:", moment.strftime("%d-%m-%Y kl. %H:%M"))
+else:
+    st.write("Taget: ukendt")
+
 if gps:
     latitude = to_decimal(gps[ExifTags.GPS.GPSLatitude])
     longitude = to_decimal(gps[ExifTags.GPS.GPSLongitude])
