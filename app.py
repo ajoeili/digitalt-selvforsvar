@@ -1,4 +1,9 @@
 import streamlit as st
+from PIL import ExifTags, Image
+
+def to_decimal(dms):
+    degrees, minutes, seconds = dms
+    return float(degrees) + float(minutes) / 60 + float(seconds) / 3600
 
 st.set_page_config(page_title="Digitalt selvforsvar", page_icon="🛡️")
 
@@ -12,5 +17,17 @@ if uploaded_file is None:
     st.stop()
 
 st.image(uploaded_file, caption=uploaded_file.name)
-st.write(f"Filen fylder {uploaded_file.size / 1024:.0f} KB.")
 
+image = Image.open(uploaded_file)
+exif = image.getexif()
+gps = exif.get_ifd(ExifTags.IFD.GPSInfo)
+
+st.subheader("Det står der i filen")
+st.write("Telefon:", exif.get(ExifTags.Base.Model))
+if gps:
+    latitude = to_decimal(gps[ExifTags.GPS.GPSLatitude])
+    longitude = to_decimal(gps[ExifTags.GPS.GPSLongitude])
+    st.write("Billedet er taget her:")
+    st.map({"lat": [latitude], "lon": [longitude]})
+else:
+    st.write("Billedet indeholder ingen GPS-oplysninger.")
