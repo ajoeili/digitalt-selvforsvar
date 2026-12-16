@@ -14,6 +14,12 @@ with st.form("password_form", clear_on_submit=True):
     password = st.text_input("Dit password", type="password")
     submitted = st.form_submit_button("Tjek password")
 
+st.caption(
+    "🔒 Dit password bliver aldrig gemt, og det sendes aldrig videre. "
+    "Vi sender kun et lille, anonymt brudstykke til tjenesten Have I Been Pwned, "
+    "så de ikke kan se, hvilket password du har tjekket."
+)
+
 if not submitted:
     st.stop()
 
@@ -26,14 +32,24 @@ password_hash = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
 prefix = password_hash[:5]
 suffix = password_hash[5:]
 
-# Only the first 5 characters are sent. The password never leaves the app.
-response = httpx.get(f"https://api.pwnedpasswords.com/range/{prefix}", timeout=5)
-response.raise_for_status()
+# Ask the service. Many things can go wrong on the internet, so we catch the errors.
+try:
+    response = httpx.get(f"https://api.pwnedpasswords.com/range/{prefix}", timeout=5)
+    response.raise_for_status()
+except httpx.TimeoutException:
+    st.error("Tjenesten svarede ikke i tide. Prøv igen om lidt.")
+    st.stop()
+except httpx.HTTPStatusError as error:
+    st.error(f"Tjenesten svarede med en fejl ({error.response.status_code}). Prøv igen senere.")
+    st.stop()
+except httpx.RequestError:
+    st.error("Kunne ikke få forbindelse til tjenesten. Er du på internettet?")
+    st.stop()
 
 # Each line in the response looks like "SUFFIX:COUNT".
 count = 0
 for line in response.text.splitlines():
-    line_suffix, line_count = line.split(":")
+    line_suffix, _, line_count = line.partition(":")
     if line_suffix == suffix:
         count = int(line_count)
         break
