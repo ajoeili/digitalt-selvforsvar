@@ -1,6 +1,8 @@
-import streamlit as st
-from PIL import ExifTags, Image
+import io
 from datetime import datetime
+
+import streamlit as st
+from PIL import ExifTags, Image, ImageOps
 
 def to_decimal(dms):
     degrees, minutes, seconds = dms
@@ -43,3 +45,20 @@ if gps:
     st.map({"lat": [latitude], "lon": [longitude]})
 else:
     st.write("Billedet indeholder ingen GPS-oplysninger.")
+
+
+st.subheader("Hent en kopi uden skjulte oplysninger")
+
+upright = ImageOps.exif_transpose(image)
+rgb = upright.convert("RGB")
+clean = Image.frombytes("RGB", rgb.size, rgb.tobytes())
+
+output = io.BytesIO()
+clean.save(output, format="JPEG", quality=95)
+
+st.download_button(
+    "Hent renset billede",
+    data=output.getvalue(),
+    file_name="renset_billede.jpg",
+    mime="image/jpeg",
+)
