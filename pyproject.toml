@@ -7,4 +7,6 @@ authors = [
     { name = "ajoeili", email = "ajsy0001@stud.ek.dk" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "streamlit>=1.68.0",
+]
