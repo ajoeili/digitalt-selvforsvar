@@ -64,15 +64,26 @@ phone = exif.get(ExifTags.Base.Model)
 taken_at = exif_details.get(ExifTags.Base.DateTimeOriginal)
 
 st.subheader("Det står der i filen")
-st.write("Telefon:", phone if phone else "ukendt")
-
+# For each piece of information found, there is also an explanaition in plain Danish why it matters.
+if phone:
+    st.write("📱 **Telefon:**", phone)
+    st.caption(
+        "Fortæller, hvilken telefon du har. Det kan bruges til at koble flere af dine "
+        "billeder sammen, også dem du har delt uden dit navn."
+    )
+else:
+    st.write("📱 **Telefon:** ukendt")
 # EXIF stores dates as text like "2026:12:01 21:14:00". We read it as a real date and
 # show it the Danish way. A missing date gives TypeError, a broken one ValueError.
 try:
     moment = datetime.strptime(taken_at, "%Y:%m:%d %H:%M:%S")
-    st.write("Taget:", moment.strftime("%d-%m-%Y kl. %H:%M"))
+    st.write("🕘 **Taget:**", moment.strftime("%d-%m-%Y kl. %H:%M"))
+    st.caption(
+        "Viser, hvornår du var et bestemt sted. Sammen med andre billeder kan det afsløre "
+        "dine vaner, fx hvornår du plejer at være hjemme, eller at du er på ferie lige nu."
+    )
 except (TypeError, ValueError):
-    st.write("Taget: ukendt")
+    st.write("🕘 **Taget:** ukendt")
 
 # The GPS data can be missing (KeyError) or broken (TypeError, ValueError, ZeroDivisionError).
 try:
@@ -85,10 +96,14 @@ try:
     if gps.get(ExifTags.GPS.GPSLongitudeRef) == "W":
         longitude = -longitude
 
-    st.write("Billedet er taget her:")
+    st.write("📍 **Sted:** Billedet afslører præcis, hvor det er taget.")
+    st.warning(
+        "Er billedet taget derhjemme, kan alle, der får filen, finde din adresse. "
+        "Del ikke den originale fil. Brug den rensede kopi herunder."
+    )
     st.map({"lat": [latitude], "lon": [longitude]})
 except (KeyError, TypeError, ValueError, ZeroDivisionError):
-    st.write("Billedet indeholder ingen GPS-oplysninger.")
+    st.write("📍 **Sted:** Billedet indeholder ingen GPS-oplysninger.")
 
 # --- Make a cleaned copy --------------------------------------------------------------
 st.subheader("Hent en kopi uden skjulte oplysninger")
